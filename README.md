@@ -1,25 +1,22 @@
 # Breve
 
-Breve is a local-first AI chat application built with Rust and Dioxus. It gives you a cross-platform conversational interface for creating, managing, and continuing chats while keeping data on-device in SQLite.
-
-The project is designed around a simple idea: run models locally, keep conversations private, and make the experience feel fast and familiar across desktop and mobile targets.
+Breve is a local-first AI chat app built with Rust and Dioxus. Models run on-device, conversations are stored in SQLite, and the same codebase targets desktop and mobile platforms.
 
 ## Why Breve?
 
-- Run LLMs locally without requiring an internet connection
-- Estimate usable context based on device resources
-- Manage conversations with local persistence
-- Keep the app fast and privacy-friendly through a Rust backend
-- Build once and target multiple platforms with Dioxus
+- Run models locally
+- Use device-aware context limits
+- Persist and manage conversations locally
+- Build for desktop and mobile with Dioxus
 
 ## Features
 
 - Local model execution and inference configuration
 - Conversation creation, editing, and deletion
-- Persistent chat history stored in SQLite
-- Cross-platform UI built with Dioxus
-- Device-aware model and context handling
-- Fast local development workflow with hot reloading
+- Persistent chat history
+- Cross-platform desktop and mobile UI
+- Device-aware model and context configuration
+- Fast local development with hot reloading
 
 ## Tech Stack
 
@@ -50,27 +47,28 @@ On macOS:
 dx serve --macos
 ```
 
-You can also use the Dioxus CLI for other targets depending on your platform and setup.
+Use `dx serve --help` to view other supported targets.
 
 ## Android release (Google Play)
 
 ### Prerequisites
 
-- Rust stable and Dioxus CLI 0.7.10, matching the Dioxus version resolved in `Cargo.lock`:
+- Rust stable
+- Dioxus CLI 0.7.10 (the version resolved in `Cargo.lock`)
 
 ```bash
 cargo install dioxus-cli --version 0.7.10 --locked
 ```
 
-- Android Studio with Android SDK Platform 36, Android SDK Build-Tools, Android SDK Command-line Tools, NDK (Side by side), and CMake installed
+- Android Studio with SDK Platform 36, Build-Tools, Command-line Tools, NDK (Side by side), and CMake
 - Java 17 (Android Studio's bundled runtime works)
-- The Rust Android targets:
+- Rust Android targets:
 
 ```bash
 rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 ```
 
-On macOS, set the Android environment variables in the shell used to build (adjust the NDK version to the one installed by Android Studio):
+On macOS, set the Android environment variables (replace `<installed-ndk-version>` with the installed NDK version):
 
 ```bash
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
@@ -80,35 +78,38 @@ export NDK_HOME="$ANDROID_HOME/ndk/<installed-ndk-version>"
 export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
 ```
 
-### Build the Play Store bundle
+### Build
 
-From the repository root, build a release Android App Bundle:
+From the repository root:
 
 ```bash
 dx bundle --platform android --release --package-types aab --out-dir dist/android
 ```
 
-The Android App Bundle will be written to `dist/android/Breve-aarch64-linux-android.aab`. The app's Android application ID is `com.breve.ai`; it is configured in `Dioxus.toml`. Keep this ID stable after publishing, because Google Play treats a different ID as a different app.
+The unsigned App Bundle is written to `dist/android/Breve-aarch64-linux-android.aab`.
+The application ID is `com.breve.ai`, as configured in `Dioxus.toml`. Keep it unchanged after publishing.
 
 ### Sign the bundle with your upload key
 
-Dioxus produces an unsigned release bundle, so signing it is a separate required step. Do not add your keystore or passwords to the repository. Keep the keystore backed up securely and outside version control. To sign the generated bundle, use the alias in your existing keystore; `jarsigner` prompts for passwords if they are not supplied:
+Dioxus produces an unsigned bundle. Sign it with the alias for your existing upload key:
 
 ```bash
 jarsigner -keystore /secure/path/to/upload-key.jks \
   -signedjar dist/android/Breve-release.aab \
-  dist/android/Breve-aarch64-linux-android.aab YOUR_KEY_ALIAS
+  dist/android/Breve-aarch64-linux-android.aab <key-alias>
 ```
 
-Verify the signed output before uploading:
+Keep the keystore and passwords outside the repository. `jarsigner` prompts for them when needed.
+
+Verify the signed bundle:
 
 ```bash
 jarsigner -verify -verbose -certs dist/android/Breve-release.aab
 ```
 
-Upload `Breve-release.aab` in the Google Play Console. For a new Play app, enroll in Play App Signing and use the key designated as the **upload key** to sign uploads; Google Play manages the app-signing key used for delivery. For an existing app, use its registered upload key. Do not use `apksigner` to sign an `.aab`; it is for APK files.
+Upload `dist/android/Breve-release.aab` in the Google Play Console. Use the upload key registered for the app; Google Play manages the app-signing key for delivery.
 
-For a locally installable APK instead of a Play upload, build with `--package-types apk`. APK signing and installation are separate from the Play App Bundle flow above.
+To build a locally installable APK instead, use `--package-types apk`.
 
 ## Project Structure
 
@@ -126,13 +127,3 @@ breve/
 ├── tailwind.css
 └── privacy_policy/
 ```
-
-## Development Notes
-
-- The app keeps conversation and settings data local instead of sending it to a remote backend.
-- Model availability and backend setup are handled through the configuration and inference layers in `src/core`.
-- The UI is organized into reusable Dioxus components and app panels under `src/ui`.
-
-## Contributing
-
-Contributions are welcome. If you want to improve the app, please open an issue or submit a pull request with a clear description of the change.
