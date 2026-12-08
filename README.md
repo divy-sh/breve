@@ -127,3 +127,6 @@ breve/
 ├── tailwind.css
 └── privacy_policy/
 ```
+
+# TODO
+- Compact conversations when they exceed the context window length
