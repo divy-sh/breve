@@ -21,6 +21,14 @@ script = []
 # serve: [dev-server] only
 script = []
 
+[bundle]
+identifier = "com.breve.ai"
+publisher = "Breve"
+icon = ["assets/app-icon.png"]
+
+[bundle.windows]
+icon_path = "assets/favicon.ico"
+
 [android]
 identifier = "com.breve.ai"
 min_sdk = 24

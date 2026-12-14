@@ -49,6 +49,14 @@ dx serve --macos
 
 Use `dx serve --help` to view other supported targets.
 
+To package the desktop app with its native icon:
+
+```bash
+dx bundle --platform macos --release
+```
+
+The `[bundle].icon` PNG is used for macOS/Linux; `[bundle.windows].icon_path` points Windows to the ICO. These native icons are separate from the web favicon.
+
 ## Android release (Google Play)
 
 ### Prerequisites
@@ -83,10 +91,10 @@ export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/late
 From the repository root:
 
 ```bash
-dx bundle --platform android --release --package-types aab --out-dir dist/android
+bash scripts/package_android.sh
 ```
 
-The unsigned App Bundle is written to `dist/android/Breve-aarch64-linux-android.aab`.
+The script builds the Android project, replaces Dioxus's generated launcher icons, and creates the unsigned App Bundle at `target/dx/breve/release/android/app/app/build/outputs/bundle/release/app-release.aab`. Use this script instead of `dx bundle` so the custom icons are applied before Gradle packages the app.
 The application ID is `com.breve.ai`, as configured in `Dioxus.toml`. Keep it unchanged after publishing.
 
 ### Sign the bundle with your upload key
@@ -96,7 +104,7 @@ Dioxus produces an unsigned bundle. Sign it with the alias for your existing upl
 ```bash
 jarsigner -keystore /secure/path/to/upload-key.jks \
   -signedjar dist/android/Breve-release.aab \
-  dist/android/Breve-aarch64-linux-android.aab <key-alias>
+  target/dx/breve/release/android/app/app/build/outputs/bundle/release/app-release.aab <key-alias>
 ```
 
 Keep the keystore and passwords outside the repository. `jarsigner` prompts for them when needed.
@@ -110,6 +118,17 @@ jarsigner -verify -verbose -certs dist/android/Breve-release.aab
 Upload `dist/android/Breve-release.aab` in the Google Play Console. Use the upload key registered for the app; Google Play manages the app-signing key for delivery.
 
 To build a locally installable APK instead, use `--package-types apk`.
+
+## iOS app icon
+
+Install full Xcode and the Rust iOS target, then run:
+
+```bash
+rustup target add aarch64-apple-ios
+bash scripts/build_ios.sh
+```
+
+The script builds the iOS app, compiles the AppIcon asset catalog from `assets/app-icon.png`, and updates the app's `Info.plist`. The generated app is at `target/dx/breve/release/ios/Breve.app`. Sign it after running the script; rebuilding with `dx` regenerates the app bundle and removes the custom icon changes. For an Apple Silicon simulator build, install `aarch64-apple-ios-sim` with rustup and use `IOS_TARGET=aarch64-apple-ios-sim bash scripts/build_ios.sh`.
 
 ## Project Structure
 
