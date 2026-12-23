@@ -389,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "breve"
-version = "0.1.0"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "diffusion-rs",
@@ -399,8 +399,10 @@ dependencies = [
  "dioxus-primitives",
  "dirs",
  "encoding_rs",
+ "jni 0.21.1",
  "llama-cpp-2",
  "lucide-dioxus",
+ "ndk-context",
  "opencl3",
  "r2d2",
  "r2d2_sqlite",

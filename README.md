@@ -96,6 +96,7 @@ bash scripts/package_android.sh
 
 The script builds the Android project, replaces Dioxus's generated launcher icons, and creates the unsigned App Bundle at `target/dx/breve/release/android/app/app/build/outputs/bundle/release/app-release.aab`. Use this script instead of `dx bundle` so the custom icons are applied before Gradle packages the app.
 The application ID is `com.breve.ai`, as configured in `Dioxus.toml`. Keep it unchanged after publishing.
+The packaging script also includes the Android NDK's `libc++_shared.so`, required by the native inference libraries at app startup.
 
 ### Sign the bundle with your upload key
 
@@ -117,7 +118,14 @@ jarsigner -verify -verbose -certs dist/android/Breve-release.aab
 
 Upload `dist/android/Breve-release.aab` in the Google Play Console. Use the upload key registered for the app; Google Play manages the app-signing key for delivery.
 
-To build a locally installable APK instead, use `--package-types apk`.
+To build a locally installable APK with the required native runtime, run the packaging script above, then build the generated debug variant:
+
+```bash
+cd target/dx/breve/release/android/app
+./gradlew assembleDebug
+```
+
+The APK is at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## iOS app icon
 
