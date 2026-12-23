@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-ANDROID_VERSION_CODE="${ANDROID_VERSION_CODE:-4}"
+ANDROID_VERSION_CODE="${ANDROID_VERSION_CODE:-5}"
 if ! [[ "$ANDROID_VERSION_CODE" =~ ^[1-9][0-9]*$ ]] \
     || (( ANDROID_VERSION_CODE > 2100000000 )); then
     echo "ANDROID_VERSION_CODE must be an integer between 1 and 2100000000." >&2
