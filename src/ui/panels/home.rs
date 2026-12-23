@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use lucide_dioxus::{ArrowDown, Book, Settings as SettingsIcon};
 
+use crate::core::models::controller as models_ctrl;
 use crate::ui::components::dialog::{
     Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 };
@@ -19,6 +20,7 @@ pub fn Home(
     on_model_deleted: EventHandler<()>,
 ) -> Element {
     let model_state = use_model();
+    let mut default_model = model_state.default_model;
 
     rsx! {
         div { class: "flex flex-col h-screen w-full overflow-hidden",
@@ -55,7 +57,9 @@ pub fn Home(
                             DialogBody { class: "flex-1 min-h-0 overflow-hidden",
                                 div { class: "flex flex-col flex-1 min-h-0 w-full overflow-hidden",
                                     ModelPicker {
-                                        on_model_selected: move |_| {},
+                                        on_model_selected: move |_| {
+                                            default_model.set(models_ctrl::get_default_model());
+                                        },
                                         on_model_deleted,
                                     }
                                 }

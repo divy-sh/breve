@@ -93,7 +93,7 @@ pub fn ModelPicker(
                                         }
                                     }
                                     Button {
-                                        variant: if is_default || is_selecting || progress.is_some() { ButtonVariant::Secondary } else if is_downloaded { ButtonVariant::Outline } else { ButtonVariant::Default },
+                                        variant: if is_default || is_selecting || progress.is_some() { ButtonVariant::Secondary } else if is_downloaded { ButtonVariant::Outline } else { ButtonVariant::Secondary },
                                         size: ButtonSize::Sm,
                                         disabled: action_disabled,
                                         onclick: move |_| {
