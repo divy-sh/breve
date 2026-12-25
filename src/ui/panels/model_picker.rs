@@ -1,9 +1,11 @@
 use dioxus::prelude::*;
-use lucide_dioxus::{Check, CheckCheck, ChevronDown, ChevronUp, Download, LoaderCircle, Trash2};
+use lucide_dioxus::{
+    Check, CheckCheck, ChevronDown, ChevronUp, Download, LoaderCircle, Pause, Play, Trash2,
+};
 use std::collections::HashSet;
 
 use crate::ui::components::button::{Button, ButtonSize, ButtonVariant};
-use crate::ui::composables::use_model::use_model;
+use crate::ui::composables::use_model::{use_model, DownloadCommand};
 
 #[component]
 pub fn ModelPicker(
@@ -11,6 +13,7 @@ pub fn ModelPicker(
     on_model_deleted: EventHandler<()>,
 ) -> Element {
     let model_state = use_model();
+    let download_commands = use_coroutine_handle::<DownloadCommand>();
     let expanded_models = use_signal(HashSet::<String>::new);
 
     rsx! {
@@ -29,6 +32,8 @@ pub fn ModelPicker(
                     let is_downloaded = model_state.is_downloaded(&name);
                     let is_default = model_state.is_default(&name);
                     let progress = model_state.progress(&name);
+                    let is_paused = model_state.is_paused(&name);
+                    let is_pausing = model_state.is_pausing(&name);
                     let is_selecting = model_state.is_selecting(&name);
                     let is_deleting = model_state.is_deleting(&name);
                     let delete_disabled = !is_downloaded || is_deleting || is_selecting
@@ -36,12 +41,23 @@ pub fn ModelPicker(
                     let is_expanded = expanded_models().contains(&name);
                     let name_for_action = name.clone();
                     let name_for_delete = name.clone();
+                    let name_for_download_control = name.clone();
                     let name_for_details = name.clone();
                     let state_action = model_state;
                     let state_delete = model_state;
+                    let state_download_control = model_state;
+                    let download_command = download_commands;
                     let mut state_details = expanded_models;
                     let action_disabled = is_selecting || is_default || progress.is_some()
                         || is_deleting;
+                    let start_download = DownloadCommand::Start {
+                        model_name: name_for_action.clone(),
+                        resume: false,
+                    };
+                    let resume_download = DownloadCommand::Start {
+                        model_name: name_for_download_control.clone(),
+                        resume: true,
+                    };
                     rsx! {
                         div {
                             key: "{name}",
@@ -100,7 +116,7 @@ pub fn ModelPicker(
                                             if is_downloaded {
                                                 state_action.select_model(name_for_action.clone(), Some(on_model_selected));
                                             } else {
-                                                state_action.download_model(name_for_action.clone());
+                                                download_command.send(start_download.clone());
                                             }
                                         },
                                         if is_selecting || progress.is_some() {
@@ -117,6 +133,29 @@ pub fn ModelPicker(
                                         }
                                         if !is_selecting && progress.is_none() && !is_default && !is_downloaded {
                                             Download {}
+                                        }
+                                    }
+                                    if progress.is_some() {
+                                        Button {
+                                            variant: ButtonVariant::Ghost,
+                                            size: ButtonSize::IconSm,
+                                            aria_label: if is_paused { "Resume download" } else { "Pause download" },
+                                            title: if is_paused { "Resume download" } else { "Pause download" },
+                                            disabled: is_pausing,
+                                            onclick: move |_| {
+                                                if is_paused {
+                                                    download_command.send(resume_download.clone());
+                                                } else {
+                                                    state_download_control.pause_download(&name_for_download_control);
+                                                }
+                                            },
+                                            if is_pausing {
+                                                LoaderCircle { class: "animate-spin" }
+                                            } else if is_paused {
+                                                Play {}
+                                            } else {
+                                                Pause {}
+                                            }
                                         }
                                     }
                                 }

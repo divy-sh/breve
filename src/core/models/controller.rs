@@ -1,6 +1,7 @@
 use llama_cpp_2::model::params::LlamaModelParams;
 use llama_cpp_2::model::LlamaModel;
 use std::{collections::HashMap, path::PathBuf};
+use tokio::sync::watch;
 
 use crate::core::{
     inference,
@@ -52,10 +53,13 @@ pub fn list_downloaded_models() -> Vec<String> {
 /// Downloads `model_name`, calling `on_progress` with 0..=100 as the
 /// download proceeds.
 ///
-/// This performs a blocking network download, so callers should run it on a
-/// background thread (e.g. `std::thread::spawn`) rather than directly inside
-/// a UI event handler.
-pub fn download_model(model_name: String, on_progress: impl FnMut(f64)) -> Result<(), String> {
+/// The async transfer can be paused immediately, including while waiting for
+/// the next network chunk.
+pub async fn download_model(
+    model_name: String,
+    pause_requested: watch::Receiver<bool>,
+    on_progress: impl FnMut(f64),
+) -> Result<models::service::DownloadResult, String> {
     let (url, path) = {
         let ctx = Context::global().lock().map_err(|e| e.to_string())?;
         let cfg = &ctx.config;
@@ -71,7 +75,8 @@ pub fn download_model(model_name: String, on_progress: impl FnMut(f64)) -> Resul
         (url, path)
     };
 
-    models::service::fetch_model(&url, &model_name, &path, on_progress)
+    models::service::fetch_model(&url, &model_name, &path, pause_requested, on_progress)
+        .await
         .map_err(|e| format!("Model fetch failed: {:?}", e))
 }
 
